@@ -130,21 +130,25 @@ plugin=org.kde.plasma.weather
 
 [Containments][105][Applets][110][Applets][120]
 immutability=1
-plugin=org.kde.plasma.devicenotifier
+plugin=org.kde.kscreen
 
 [Containments][105][Applets][110][Applets][121]
 immutability=1
-plugin=org.kde.plasma.networkmanagement
+plugin=org.kde.plasma.devicenotifier
 
 [Containments][105][Applets][110][Applets][122]
 immutability=1
-plugin=org.kde.plasma.clipboard
+plugin=org.kde.plasma.networkmanagement
 
 [Containments][105][Applets][110][Applets][123]
 immutability=1
-plugin=org.kde.plasma.notifications
+plugin=org.kde.plasma.clipboard
 
 [Containments][105][Applets][110][Applets][124]
+immutability=1
+plugin=org.kde.plasma.notifications
+
+[Containments][105][Applets][110][Applets][125]
 immutability=1
 plugin=org.kde.plasma.cameraindicator
 

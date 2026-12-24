@@ -160,7 +160,7 @@ alias lzd='lazydocker'
 alias pager='gum pager <'
 alias reboot-bios='sudo systemctl reboot --firmware-setup'
 alias restart-network='sudo systemctl restart NetworkManager.service'
-alias update='sudo pacman-mirrors -c ch,de,fr,nl; yay -Syyu'
+alias update='sudo pacman-mirrors -c ch,de,fr,nl; yay -Syyu && yay -Yc'
 alias update-lab='ANSIBLE_CONFIG=~/ansible/homelab/ansible.cfg ansible-playbook ~/ansible/homelab/update.yml -K'
 alias yay='yay --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop'
 

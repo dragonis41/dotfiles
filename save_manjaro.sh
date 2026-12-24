@@ -5,6 +5,8 @@
 ##################################################
 # Name of the database where permissions, owners and paths are stored.
 database="permissions_manjaro.db"
+# Name of the database dedicated to KDE Plasma configuration files.
+kde_database="permissions_manjaro_kde.db"
 # Folder where the files will be saved.
 backup_folder="config/Manjaro"
 # Full path of files to save.
@@ -13,12 +15,10 @@ files=(
     ####################### User config files #######################
     "/home/${SUDO_USER}/.bashrc:${backup_folder}/${SUDO_USER}/"
     "/home/${SUDO_USER}/.config/htop/htoprc:${backup_folder}/${SUDO_USER}/.config/htop/"
-    "/home/${SUDO_USER}/.config/kglobalshortcutsrc:${backup_folder}/${SUDO_USER}/.config/"
     "/home/${SUDO_USER}/.config/libinput-gestures.conf:${backup_folder}/${SUDO_USER}/.config/"
     "/home/${SUDO_USER}/.gitconfig:${backup_folder}/${SUDO_USER}/"
     "/home/${SUDO_USER}/.gnupg/gpg-agent.conf:${backup_folder}/${SUDO_USER}/.gnupg/"
     "/home/${SUDO_USER}/.gnupg/public.key:${backup_folder}/${SUDO_USER}/.gnupg/"
-    "/home/${SUDO_USER}/.local/share/konsole/Custom.profile:${backup_folder}/${SUDO_USER}/.local/konsole/"
     "/home/${SUDO_USER}/.nanorc:${backup_folder}/${SUDO_USER}/"
     "/home/${SUDO_USER}/.p10k.zsh:${backup_folder}/${SUDO_USER}/"
     "/home/${SUDO_USER}/.ssh/config:${backup_folder}/${SUDO_USER}/.ssh/"
@@ -78,6 +78,74 @@ files=(
     "/root/.zshrc:${backup_folder}/root/"
 )
 
+# Full path of KDE Plasma 6 configuration files to save (optional if absent on disk).
+# Hardware-specific, volatile, or sensitive files (kwinoutputconfig.json, kscreen,
+# bluedevilglobalrc, kde.org/kwin.conf, konsolesshconfig, kwallet, klipper, plasma-nm,
+# gwenviewrc/okularrc recent files, etc.) are intentionally excluded.
+# Format: "source:dest" where source is a file and dest is a folder.
+kde_files=(
+    ################### KDE Plasma System Settings ###################
+    "/home/${SUDO_USER}/.config/kdeglobals:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kwinrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kwinrulesrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kglobalshortcutsrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kcminputrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/touchpadxlibinputrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kxkbrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kscreenlockerrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/ksplashrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/ksmserverrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/krunnerrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/plasmarc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/plasmashellrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/plasma-org.kde.plasma.desktop-appletsrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kactivitymanagerdrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/plasma-localerc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/plasma_calendar_holiday_regions:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/ktimezonedrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/plasmanotifyrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/powerdevilrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/powermanagementprofilesrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kaccessrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/baloofilerc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kded5rc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kded6rc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kiorc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/kservicemenurc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/ktrashrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/filetypesrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/gtkrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/gtkrc-2.0:${backup_folder}/${SUDO_USER}/.config/"
+
+    ##################### Core KDE Applications #####################
+    "/home/${SUDO_USER}/.config/konsolerc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/dolphinrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/katerc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/katevirc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/spectaclerc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/arkrc:${backup_folder}/${SUDO_USER}/.config/"
+    "/home/${SUDO_USER}/.config/okularpartrc:${backup_folder}/${SUDO_USER}/.config/"
+
+    ####################### KDE System (SDDM) #######################
+    "/etc/sddm.conf.d/kde_settings.conf:${backup_folder}/etc/sddm.conf.d/"
+)
+
+# Full path of KDE Plasma 6 configuration directories to save recursively (optional if absent).
+# Format: "source_dir:dest_dir"
+kde_folders=(
+    "/home/${SUDO_USER}/.config/kdedefaults:${backup_folder}/${SUDO_USER}/.config/kdedefaults"
+    "/home/${SUDO_USER}/.config/gtk-3.0:${backup_folder}/${SUDO_USER}/.config/gtk-3.0"
+    "/home/${SUDO_USER}/.config/gtk-4.0:${backup_folder}/${SUDO_USER}/.config/gtk-4.0"
+    "/home/${SUDO_USER}/.config/xsettingsd:${backup_folder}/${SUDO_USER}/.config/xsettingsd"
+    "/home/${SUDO_USER}/.config/plasma-workspace/env:${backup_folder}/${SUDO_USER}/.config/plasma-workspace/env"
+    "/home/${SUDO_USER}/.config/plasma-workspace/shutdown:${backup_folder}/${SUDO_USER}/.config/plasma-workspace/shutdown"
+    "/home/${SUDO_USER}/.local/share/konsole:${backup_folder}/${SUDO_USER}/.local/share/konsole"
+    "/home/${SUDO_USER}/.local/share/kwin/scripts:${backup_folder}/${SUDO_USER}/.local/share/kwin/scripts"
+    "/home/${SUDO_USER}/.local/share/color-schemes:${backup_folder}/${SUDO_USER}/.local/share/color-schemes"
+    "/home/${SUDO_USER}/.local/share/aurorae:${backup_folder}/${SUDO_USER}/.local/share/aurorae"
+    "/home/${SUDO_USER}/.local/share/plasma:${backup_folder}/${SUDO_USER}/.local/share/plasma"
+)
+
 
 ###################################################################################################################################
 ################################################## DO NOT MODIFY BELOW THIS LINE ##################################################
@@ -87,32 +155,77 @@ files=(
 ##################################################
 # FUNCTIONS
 ##################################################
-function mkcp(){
-    file_source="$(echo "$@" | cut -d ":" -f 1)"  # Parse the first part of each line in the variable "files".
-    folder_dest="$(echo "$@" | cut -d ":" -f 2)"  # Parse the second part of each line in the variable "files".
+function backup_file(){
+    local file_source="$1"
+    local folder_dest="${2%/}/"
+    local target_db="$3"
+    local optional="${4:-false}"
+
+    if [[ ! -f "$file_source" ]]; then
+        if [[ "$optional" == "true" ]]; then
+            echo "Skipping absent optional file: $file_source"
+            return 0
+        fi
+        display_error "Source file does not exist: $file_source"
+    fi
 
     # Format everything and add it to the database.
     # Format : file_permission ; file_group ; file_path ; folder_permission ; folder_group ; folder_path ; backup_file
-    echo "$(stat -c "%a;%U:%G;%n" "$file_source");$(stat -c "%a;%U:%G;%n" "$(dirname "$file_source")");$folder_dest$(basename "$file_source")" >> $database
+    echo "$(stat -c "%a;%U:%G;%n" "$file_source");$(stat -c "%a;%U:%G;%n" "$(dirname "$file_source")");${folder_dest}$(basename "$file_source")" >> "$target_db"
 
     # Create destination folder.
-    if [[ ! -e $folder_dest ]]; then
-        mkdir "$folder_dest" -m 755 -p
-        if (($? != 0)); then
-            display_error "An error occurred will creating $folder_dest"
+    if [[ ! -e "$folder_dest" ]]; then
+        if ! mkdir "$folder_dest" -m 755 -p; then
+            display_error "An error occurred while creating $folder_dest"
         fi
 
-        chown "$SUDO_USER":"$SUDO_USER" "$folder_dest"
-        if (($? != 0)); then
-            display_error "An error occurred will chmod $folder_dest as $SUDO_USER"
+        if ! chown "$SUDO_USER":"$SUDO_USER" "$folder_dest"; then
+            display_error "An error occurred while chowning $folder_dest as $SUDO_USER"
         fi
     fi
 
     # Copy each file if it is different and newer preserving its attributes.
-    cp -uv --preserve=all "$file_source" "$folder_dest"
-    if (($? != 0)); then
-        display_error "An error occurred will copying $file_source to $folder_dest"
+    if ! cp -uv --preserve=all "$file_source" "$folder_dest"; then
+        display_error "An error occurred while copying $file_source to $folder_dest"
     fi
+
+    return 0
+}
+
+function mkcp(){
+    local entry="$1"
+    local target_db="${2:-$database}"
+    local optional="${3:-false}"
+    local file_source="${entry%%:*}"
+    local folder_dest="${entry#*:}"
+
+    backup_file "$file_source" "$folder_dest" "$target_db" "$optional"
+}
+
+function mkcp_folder(){
+    local entry="$1"
+    local target_db="${2:-$kde_database}"
+    local folder_source="${entry%%:*}"
+    local folder_dest="${entry#*:}"
+    folder_source="${folder_source%/}"
+    folder_dest="${folder_dest%/}"
+
+    if [[ ! -d "$folder_source" ]]; then
+        echo "Skipping absent optional folder: $folder_source"
+        return 0
+    fi
+
+    local src_file rel_path rel_dir dest_dir
+    while IFS= read -r -d '' src_file; do
+        rel_path="${src_file#"$folder_source"/}"
+        rel_dir="$(dirname "$rel_path")"
+        if [[ "$rel_dir" == "." ]]; then
+            dest_dir="${folder_dest}/"
+        else
+            dest_dir="${folder_dest}/${rel_dir}/"
+        fi
+        backup_file "$src_file" "$dest_dir" "$target_db" "false"
+    done < <(find "$folder_source" -type f -print0 | LC_ALL=C sort -z)
 
     return 0
 }
@@ -120,22 +233,22 @@ function mkcp(){
 function init_database {
     display_step "Resetting permission database"
 
-    echo -n "" > $database
-    chmod 664 $database
-    if (($? != 0)); then
-        display_error "[init_database] An error occurred will chmod 664 to $database"
-    fi
+    local db
+    for db in "$database" "$kde_database"; do
+        echo -n "" > "$db"
+        if ! chmod 664 "$db"; then
+            display_error "[init_database] An error occurred while chmod 664 to $db"
+        fi
 
-    chown "$SUDO_USER":"$SUDO_USER" $database
-    if (($? != 0)); then
-        display_error "[init_database] An error occurred will chmod $SUDO_USER to $database"
-    fi
+        if ! chown "$SUDO_USER":"$SUDO_USER" "$db"; then
+            display_error "[init_database] An error occurred while chown $SUDO_USER to $db"
+        fi
+    done
 
-    top_backup_folder=$(echo $backup_folder | cut -d'/' -f 1)
+    top_backup_folder=$(echo "$backup_folder" | cut -d'/' -f 1)
     if [ -d "$top_backup_folder" ]; then
-        rm -r "${top_backup_folder:?}/"
-        if (($? != 0)); then
-            display_error "[init_database] An error occurred will removing the folder ${top_backup_folder:?}/"
+        if ! rm -r "${top_backup_folder:?}/"; then
+            display_error "[init_database] An error occurred while removing the folder ${top_backup_folder:?}/"
         fi
     fi
 
@@ -144,19 +257,16 @@ function init_database {
 
 function cleaning {
     display_step "Cleaning"
-    find "./$top_backup_folder" -type d -exec chmod 755 {} +
-    if (($? != 0)); then
-        display_error "[cleaning] An error occurred will setting 755 permission to backup folders"
+    if ! find "./$top_backup_folder" -type d -exec chmod 755 {} +; then
+        display_error "[cleaning] An error occurred while setting 755 permission to backup folders"
     fi
 
-    find "./$top_backup_folder" -type f -exec chmod 664 {} +
-    if (($? != 0)); then
-        display_error "[cleaning] An error occurred will setting 755 permission to backup files"
+    if ! find "./$top_backup_folder" -type f -exec chmod 664 {} +; then
+        display_error "[cleaning] An error occurred while setting 664 permission to backup files"
     fi
 
-    chown -R "$SUDO_USER":"$SUDO_USER" "${top_backup_folder:?}/"
-    if (($? != 0)); then
-        display_error "[cleaning] An error occurred will chmod $SUDO_USER to backup files"
+    if ! chown -R "$SUDO_USER":"$SUDO_USER" "${top_backup_folder:?}/"; then
+        display_error "[cleaning] An error occurred while chown $SUDO_USER to backup files"
     fi
 
     display_success
@@ -205,7 +315,19 @@ init_database
 display_step "Copying files"
 for f in "${files[@]}"
 do
-    mkcp "$f"
+    mkcp "$f" "$database" "false"
+done
+display_success
+
+# Copy KDE configuration files and directories
+display_step "Copying KDE configuration files"
+for f in "${kde_files[@]}"
+do
+    mkcp "$f" "$kde_database" "true"
+done
+for d in "${kde_folders[@]}"
+do
+    mkcp_folder "$d" "$kde_database"
 done
 display_success
 

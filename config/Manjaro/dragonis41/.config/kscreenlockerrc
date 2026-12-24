@@ -1,0 +1,7 @@
+[Daemon]
+Autolock=false
+Timeout=0
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=/usr/share/wallpapers/Shell/contents/images/5120x2880.jpg
+PreviewImage=/usr/share/wallpapers/Shell/contents/images/5120x2880.jpg

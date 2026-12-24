@@ -1,0 +1,15 @@
+[Annotations]
+annotationToolType=7
+numberFont=Noto Sans,12,-1,0,700,0,0,0,0,0,0,0,0,0,0,1,Bold,0,0
+rectangleFillColor=255,0,0,0
+rectangleStrokeColor=255,0,0
+
+[ImageSave]
+lastImageSaveLocation=file:///home/dragonis41/Pictures/Screenshots/Screenshot_20261127_145548.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts
+
+[ViewerWindow]
+1920x1080 screen: Window-Maximized=true

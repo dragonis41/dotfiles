@@ -1,0 +1,29 @@
+[General]
+Days Meta Infos=30
+PinnedDocuments=
+Save Meta Infos=true
+Show Full Path in Title=false
+Show Menu Bar=true
+Show Status Bar=true
+Show Tab Bar=true
+Show Url Nav Bar=true
+
+[MainWindow]
+1920x1080 screen: Height=1002
+1920x1080 screen: Width=952
+1920x1080 screen: Window-Maximized=true
+1920x1080 screen: XPosition=964
+1920x1080 screen: YPosition=28
+eDP-1=eDP-1
+eDP-1-1=eDP-1-1
+
+[filetree]
+editShade=30,79,105
+listMode=false
+middleClickToClose=false
+shadingEnabled=true
+showCloseButton=false
+showFullPathOnRoots=false
+showToolbar=true
+sortRole=0
+viewShade=79,47,93

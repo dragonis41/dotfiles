@@ -4,8 +4,8 @@ My personal dotfiles with custom backup and restore script.
 ## Features
 ### save_manjaro.sh
 It will :
-- Do a backup of all files listed in it.
-- Create a database with the path of all files and theirs permissions.
+- Do a backup of all files listed in it (including KDE Plasma 6 configuration files & folders).
+- Create databases (`permissions_manjaro.db` and `permissions_manjaro_kde.db`) with the path of all files and their permissions.
 
 ### restore_manjaro.sh
 It will :
@@ -15,6 +15,7 @@ It will :
 - Install and configure fingerprint authentication
 - Install and configure Yubikey
 - Restore configuration files
+- Optionally restore KDE Plasma 6 configuration files (stopping/restarting Plasma services and clearing stale KDE caches)
 
 ### permissions_xyz.db
 Do not touch !\

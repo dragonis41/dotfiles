@@ -5,11 +5,11 @@
 ##################################################
 # Name of the database where permissions, owners and paths are stored.
 database="permissions_manjaro.db"
+# Name of the database dedicated to KDE Plasma configuration files.
+kde_database="permissions_manjaro_kde.db"
 # Path of files used for Nvidia configuration.
 # If there is no Nvidia card, we need to exclude thoses files or the graphical environnement will not start.
 nvidia_config_files=(
-    #"/etc/optimus-manager/optimus-manager.conf"
-    #"/etc/X11/xorg.conf.d/10-optimus-manager.conf"
     "/etc/sddm.conf"
     "/etc/modprobe.d/nvidia-installer-disable-nouveau.conf"
     "/usr/lib/modprobe.d/nvidia-installer-disable-nouveau.conf"
@@ -64,7 +64,7 @@ function install_packages(){
     fi
     display_step "Installing base packages [step 2/2] (It may take a long time)"
     ensure_pacman_unlocked
-    if ! sudo -H -u "$SUDO_USER" bash -c 'yay --noconfirm --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop -S bind linux618 linux618-headers mkinitcpio-firmware plasma-x11-session autojump fprintd fd jq fx dialog gum noto-fonts-emoji mtr nano-syntax-highlighting partitionmanager libinput-gestures gestures throttled'
+    if ! sudo -H -u "$SUDO_USER" bash -c 'yay --noconfirm --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop -S bind linux73 linux73-headers mkinitcpio-firmware autojump fprintd fd jq fx dialog gum noto-fonts-emoji mtr nano-syntax-highlighting partitionmanager libinput-gestures gestures throttled sweet-kde-theme-git'
     then
         display_error "[Base packages] An error occurred while installing packages with yay"
     fi
@@ -77,7 +77,7 @@ function install_packages(){
     if [ "$var_install_nvidia" == "true" ]; then
         display_step "Installing Nvidia packages (It may take a long time)"
         ensure_pacman_unlocked
-        if ! sudo -H -u "$SUDO_USER" bash -c 'yay --noconfirm --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop -S linux618-nvidia envycontrol extra/plasma6-applets-optimus-gpu-switcher nvtop libva-nvidia-driver --overwrite'
+        if ! sudo -H -u "$SUDO_USER" bash -c 'yay --noconfirm --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop -S linux73-nvidia-open envycontrol extra/plasma6-applets-optimus-gpu-switcher nvtop libva-nvidia-driver --overwrite'
         then
             display_error "[Base packages] An error occurred while installing packages with yay"
         fi
@@ -98,7 +98,7 @@ function install_extra_packages(){
     fi
     display_step "Installing extra packages [step 2/2] (It may take a long time)"
     ensure_pacman_unlocked
-    if ! sudo -H -u "$SUDO_USER" bash -c 'yay --noconfirm --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop -S brave-browser jetbrains-toolbox mattermost-desktop thunderbird vlc hopenpgp-tools yubikey-personalization docker docker-compose docker-machine lazydocker gpart mtools gparted visidata plasma5-themes-sweet-full-git'
+    if ! sudo -H -u "$SUDO_USER" bash -c 'yay --noconfirm --answerclean All --answerdiff None --answeredit None --cleanafter --removemake --sudoloop -S brave-browser jetbrains-toolbox thunderbird vlc hopenpgp-tools docker docker-compose docker-machine lazydocker gpart mtools gparted visidata'
     then
         display_error "[Extra packages] An error occurred while installing packages with yay"
     fi
@@ -248,6 +248,79 @@ function restore_config(){
     done < $database
 }
 
+function restore_kde_config(){
+    display_step "Restoring KDE configuration files"
+
+    if [ ! -f "$kde_database" ]; then
+        display_error "[restore_kde_config()] KDE database file not found: $kde_database"
+    fi
+
+    local user_uid
+    user_uid="$(id -u "$SUDO_USER")"
+    local user_runtime_dir="/run/user/${user_uid}"
+    local user_bus="unix:path=${user_runtime_dir}/bus"
+    local has_user_bus=false
+    if [ -S "${user_runtime_dir}/bus" ]; then
+        has_user_bus=true
+    fi
+
+    # Stop active Plasma services before overwriting config files so they do not
+    # clobber the restored settings on shutdown/reload.
+    local kde_services=(
+        "plasma-plasmashell.service"
+        "plasma-powerdevil.service"
+        "plasma-kactivitymanagerd.service"
+    )
+    local stopped_services=()
+    if [ "$has_user_bus" == "true" ]; then
+        local svc
+        for svc in "${kde_services[@]}"; do
+            if sudo -H -u "$SUDO_USER" XDG_RUNTIME_DIR="$user_runtime_dir" DBUS_SESSION_BUS_ADDRESS="$user_bus" systemctl --user is-active --quiet "$svc" 2>/dev/null; then
+                echo "Stopping $svc before restoring KDE config..."
+                if sudo -H -u "$SUDO_USER" XDG_RUNTIME_DIR="$user_runtime_dir" DBUS_SESSION_BUS_ADDRESS="$user_bus" systemctl --user stop "$svc" 2>/dev/null; then
+                    stopped_services+=("$svc")
+                fi
+            fi
+        done
+    fi
+
+    while IFS= read -r line
+    do
+        [ -z "$line" ] && continue
+        copyfile "$line"
+    done < "$kde_database"
+
+    # Clear stale Plasma/icon/sycoca caches so restored themes and icons apply cleanly.
+    local user_cache="/home/${SUDO_USER}/.cache"
+    if [ -d "$user_cache" ]; then
+        rm -rf \
+            "${user_cache}"/plasma_theme_*.kcache \
+            "${user_cache}"/plasmashell \
+            "${user_cache}"/icon-cache.kcache \
+            "${user_cache}"/ksycoca6_* \
+            "${user_cache}"/ksvg-elements
+    fi
+
+    if command -v kbuildsycoca6 >/dev/null 2>&1; then
+        sudo -H -u "$SUDO_USER" XDG_RUNTIME_DIR="$user_runtime_dir" kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+    fi
+
+    # Restart stopped Plasma services in reverse order (kactivitymanagerd & powerdevil before plasmashell).
+    if [ "$has_user_bus" == "true" ]; then
+        local i
+        for (( i=${#stopped_services[@]}-1; i>=0; i-- )); do
+            echo "Starting ${stopped_services[$i]}..."
+            sudo -H -u "$SUDO_USER" XDG_RUNTIME_DIR="$user_runtime_dir" DBUS_SESSION_BUS_ADDRESS="$user_bus" systemctl --user start "${stopped_services[$i]}" 2>/dev/null || true
+        done
+
+        if command -v qdbus6 >/dev/null 2>&1; then
+            sudo -H -u "$SUDO_USER" XDG_RUNTIME_DIR="$user_runtime_dir" DBUS_SESSION_BUS_ADDRESS="$user_bus" qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+        fi
+    fi
+
+    display_success
+}
+
 function copyfile(){
     line=$1
 
@@ -260,16 +333,23 @@ function copyfile(){
     folder_path="$(echo "$line" | cut -d ";" -f6)"
     backup_file="$(echo "$line" | cut -d ";" -f7)"
 
-    # create original folder with right permissions.
+    # create original folder with right permissions (and fix ownership on all newly created ancestors).
     if [[ ! -e $folder_path ]]; then
-        # shellcheck disable=SC2174
-        if ! mkdir "$folder_path" -m "$folder_permission" -p
+        local top_missing="$folder_path"
+        while [[ "$top_missing" != "/" && ! -e "$(dirname "$top_missing")" ]]; do
+            top_missing="$(dirname "$top_missing")"
+        done
+        if ! mkdir -p "$folder_path"
         then
             display_error "[copyfile()] An error occurred while creating $folder_path folder"
         fi
-        if ! chown -R "$folder_group" "$folder_path"
+        if ! chmod "$folder_permission" "$folder_path"
         then
-            display_error "[copyfile()] An error occurred while chown $folder_path with $folder_group"
+            display_error "[copyfile()] An error occurred while chmod $folder_path with $folder_permission"
+        fi
+        if ! chown -R "$folder_group" "$top_missing"
+        then
+            display_error "[copyfile()] An error occurred while chown $top_missing with $folder_group"
         fi
     fi
 
@@ -332,6 +412,12 @@ function display_end_message(){
         echo -e "${orange_color}quit${reset_color}"
         echo "Then, reboot."
     fi
+
+    if ($var_restore_kde); then
+        display_step "End configuration : KDE Plasma"
+        echo -e "KDE configuration files have been restored."
+        echo -e "${orange_color}Please log out and log back in (or reboot) so all KWin, shortcuts, theme, GTK, and SDDM settings take full effect.${reset_color}"
+    fi
 }
 
 function display_step {
@@ -370,6 +456,7 @@ var_install_ohmyzsh=false
 var_install_fingerprint=false
 var_install_nvidia=false
 var_configure_yubikey=false
+var_restore_kde=false
 
 
 ##################################################
@@ -459,6 +546,16 @@ function prompt_yubikey(){
 }
 prompt_yubikey
 
+function prompt_kde(){
+    read -rp "Restore KDE configuration files ? [yn] " yn
+    case $yn in
+        [Yy]* ) var_restore_kde=true;;
+        [Nn]* ) var_restore_kde=false;;
+        * ) echo "Please answer yes or no."; prompt_kde;;
+    esac
+}
+prompt_kde
+
 
 if ($var_install_packages); then
     install_packages
@@ -474,6 +571,11 @@ if ($var_install_ohmyzsh); then
 fi
 if ! restore_config; then
     exit 1
+fi
+if ($var_restore_kde); then
+    if ! restore_kde_config; then
+        exit 1
+    fi
 fi
 if ($var_configure_yubikey); then
     configure_yubikey

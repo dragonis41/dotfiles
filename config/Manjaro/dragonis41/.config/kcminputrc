@@ -1,0 +1,9 @@
+[Keyboard]
+NumLock=0
+
+[Libinput][1267][12608][MSFT0001:01 04F3:3140 Touchpad]
+NaturalScroll=true
+
+[Mouse]
+X11LibInputXAccelProfileFlat=true
+cursorTheme=breeze_cursors
